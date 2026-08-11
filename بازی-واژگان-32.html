@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>بازی واژه‌ها | یادگیری زبان</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Vazirmatn:wght@400;600;700;800;900&display=swap');
+
+  :root{
+    --sun:#FFC94D;
+    --coral:#FF6F5E;
+    --sky:#3FC1E0;
+    --grass:#57C785;
+    --plum:#3D2C61;
+    --cream:#FFF7EA;
+    --card:#FFFFFF;
+    --shadow:rgba(61,44,97,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    font-family:'Vazirmatn','Baloo 2',sans-serif;
+    background:var(--cream);
+    color:var(--plum);
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+  body{
+    background-image:
+      radial-gradient(circle at 8% 12%, rgba(255,201,77,.35) 0, transparent 40%),
+      radial-gradient(circle at 92% 15%, rgba(63,193,224,.3) 0, transparent 42%),
+      radial-gradient(circle at 15% 90%, rgba(87,199,133,.3) 0, transparent 40%),
+      radial-gradient(circle at 88% 88%, rgba(255,111,94,.25) 0, transparent 40%);
+  }
+  #app{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .screen{
+    width:100%;
+    max-width:640px;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    animation:pop .35s ease;
+  }
+  .screen.active{display:flex;}
+  @keyframes pop{
+    from{opacity:0; transform:translateY(14px) scale(.98);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+
+  /* ---------- Header / brand ---------- */
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:26px;
+  }
+  .brand .mascot{font-size:42px; filter:drop-shadow(0 4px 0 var(--shadow));}
+  .brand h1{
+    font-size:26px;
+    font-weight:900;
+    margin:0;
+    letter-spacing:.5px;
+  }
+  .brand h1 span{color:var(--coral);}
+
+  /* ---------- Start / level select screen ---------- */
+  .panel{
+    background:var(--card);
+    border-radius:28px;
+    padding:30px 26px;
+    width:100%;
+    box-shadow:0 14px 0 var(--shadow), 0 20px 40px rgba(61,44,97,.12);
+    text-align:center;
+  }
+  .panel h2{
+    font-size:22px;
+    margin:0 0 6px;
+    font-weight:800;
+  }
+  .panel p.sub{
+    margin:0 0 24px;
+    color:#7A6E96;
+    font-size:15px;
+    font-weight:600;
+  }
+  .level-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-bottom:8px;
+  }
+  .level-card{
+    border:none;
+    border-radius:20px;
+    padding:22px 10px 16px;
+    cursor:pointer;
+    font-family:inherit;
+    font-weight:800;
+    font-size:16px;
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    box-shadow:0 6px 0 rgba(0,0,0,.15);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .level-card:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.15);}
+  .level-card .emo{font-size:34px;}
+  .level-card small{font-weight:600; font-size:12px; opacity:.9;}
+  .lv1{background:linear-gradient(160deg, #6BD79A, var(--grass));}
+  .lv2{background:linear-gradient(160deg, #58D2F0, var(--sky));}
+  .lv3{background:linear-gradient(160deg, #FF9D6E, var(--coral));}
+  .lv4{background:linear-gradient(160deg, #FFDA7A, var(--sun));}
+
+  .teacher-note{
+    margin-top:22px;
+    font-size:12.5px;
+    color:#9A8FB5;
+    font-weight:600;
+  }
+
+  /* ---------- Game screen ---------- */
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    width:100%;
+    max-width:640px;
+    margin-bottom:16px;
+  }
+  .pill{
+    background:var(--card);
+    border-radius:999px;
+    padding:8px 16px;
+    font-weight:800;
+    font-size:14px;
+    box-shadow:0 4px 0 var(--shadow);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .progress-wrap{
+    flex:1;
+    margin:0 14px;
+    height:14px;
+    background:#EDE6F7;
+    border-radius:999px;
+    overflow:hidden;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.08);
+  }
+  .progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--grass), var(--sky));
+    border-radius:999px;
+    transition:width .35s ease;
+  }
+
+  .question-card{
+    background:var(--card);
+    border-radius:32px;
+    width:100%;
+    max-width:640px;
+    padding:38px 24px 30px;
+    text-align:center;
+    box-shadow:0 14px 0 var(--shadow), 0 20px 40px rgba(61,44,97,.12);
+    position:relative;
+  }
+  .prompt-emoji{
+    font-size:100px;
+    line-height:1;
+    margin-bottom:6px;
+    display:inline-block;
+    animation:float 3s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+  }
+  .prompt-word{
+    font-size:38px;
+    font-weight:900;
+    margin:4px 0 4px;
+    color:var(--plum);
+  }
+  .prompt-hint{
+    font-size:14px;
+    font-weight:700;
+    color:#A498C4;
+    margin-bottom:28px;
+  }
+
+  .choices{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .choice-btn{
+    border:3px solid #EDE6F7;
+    background:#FBF8FF;
+    border-radius:20px;
+    padding:16px 8px;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:700;
+    color:var(--plum);
+    cursor:pointer;
+    transition:transform .1s ease, border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:active{transform:scale(.97);}
+  .choice-btn.correct{
+    background:linear-gradient(160deg,#8CE3AE,var(--grass));
+    border-color:var(--grass);
+    color:#fff;
+    animation:bounce .4s ease;
+  }
+  .choice-btn.wrong{
+    background:linear-gradient(160deg,#FF9D91,var(--coral));
+    border-color:var(--coral);
+    color:#fff;
+    animation:shake .4s ease;
+  }
+  .choice-btn.dim{opacity:.45;}
+  @keyframes bounce{
+    0%{transform:scale(1);}
+    40%{transform:scale(1.08);}
+    100%{transform:scale(1);}
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-6px);}
+    75%{transform:translateX(6px);}
+  }
+
+  .feedback-banner{
+    position:absolute;
+    top:-18px;
+    right:50%;
+    transform:translateX(50%);
+    background:var(--sun);
+    color:var(--plum);
+    font-weight:800;
+    font-size:14px;
+    padding:8px 20px;
+    border-radius:999px;
+    box-shadow:0 6px 0 rgba(0,0,0,.12);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease, top .2s ease;
+  }
+  .feedback-banner.show{opacity:1; top:-24px;}
+  .feedback-banner.ok{background:var(--grass); color:#fff;}
+  .feedback-banner.no{background:var(--coral); color:#fff;}
+
+  /* ---------- Result screen ---------- */
+  .result-emoji{font-size:80px; margin-bottom:6px;}
+  .result-title{font-size:26px; font-weight:900; margin:0 0 4px;}
+  .result-sub{font-size:15px; font-weight:700; color:#7A6E96; margin-bottom:22px;}
+  .score-circle{
+    width:150px;height:150px;
+    border-radius:50%;
+    background:conic-gradient(var(--grass) calc(var(--pct,0)*1%), #EDE6F7 0);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 24px;
+    box-shadow:0 8px 0 var(--shadow);
+  }
+  .score-circle-inner{
+    width:114px;height:114px;
+    background:#fff;
+    border-radius:50%;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .score-circle-inner b{font-size:30px;}
+  .score-circle-inner span{font-size:12px; font-weight:700; color:#9A8FB5;}
+
+  .stars{font-size:32px; letter-spacing:6px; margin-bottom:22px;}
+
+  .btn-row{display:flex; gap:12px; width:100%;}
+  .btn{
+    flex:1;
+    border:none;
+    border-radius:18px;
+    padding:16px 10px;
+    font-family:inherit;
+    font-weight:800;
+    font-size:15px;
+    cursor:pointer;
+    box-shadow:0 6px 0 rgba(0,0,0,.15);
+    transition:transform .1s ease;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.15);}
+  .btn-primary{background:linear-gradient(160deg,#58D2F0,var(--sky)); color:#fff;}
+  .btn-ghost{background:#EDE6F7; color:var(--plum);}
+
+  footer.tiny{
+    margin-top:22px;
+    font-size:11.5px;
+    color:#B6ACCE;
+    font-weight:600;
+    text-align:center;
+  }
+
+  @media (max-width:420px){
+    .prompt-emoji{font-size:78px;}
+    .prompt-word{font-size:30px;}
+    .choice-btn{font-size:15px; padding:14px 6px;}
+  }
+
+  /* confetti */
+  .confetti{
+    position:fixed; top:-10px; width:8px; height:14px; border-radius:2px;
+    animation:fall linear forwards;
+    z-index:50;
+  }
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(360deg); opacity:.2;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== SCREEN 1: Level Select (Teacher) ===== -->
+  <section class="screen active" id="screen-start">
+    <div class="brand">
+      <div class="mascot">🦊</div>
+      <h1>واژه‌بازی <span>زبان</span></h1>
+    </div>
+    <div class="panel">
+      <h2>سلام معلم عزیز 👋</h2>
+      <p class="sub">یک درس را برای شروع بازی انتخاب کنید</p>
+      <div class="level-grid" id="levelGrid"></div>
+      <p class="teacher-note">دانش‌آموزان نیازی به ثبت‌نام ندارند — فقط لمس کنید و شروع کنید</p>
+    </div>
+  </section>
+
+  <!-- ===== SCREEN 2: Game ===== -->
+  <section class="screen" id="screen-game">
+    <div class="topbar">
+      <div class="pill">⭐ <span id="scoreLabel">0</span></div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="pill" id="qCounter">۱ / ۱۰</div>
+    </div>
+    <div class="question-card">
+      <div class="feedback-banner" id="feedbackBanner">آفرین!</div>
+      <div class="prompt-emoji" id="promptEmoji">🍎</div>
+      <div class="prompt-word" id="promptWord">Apple</div>
+      <div class="prompt-hint">معنی درست را انتخاب کن</div>
+      <div class="choices" id="choicesWrap"></div>
+    </div>
+  </section>
+
+  <!-- ===== SCREEN 3: Result ===== -->
+  <section class="screen" id="screen-result">
+    <div class="panel">
+      <div class="result-emoji" id="resultEmoji">🏆</div>
+      <div class="result-title" id="resultTitle">آفرین قهرمان!</div>
+      <div class="result-sub" id="resultSub">تو عالی بودی</div>
+      <div class="score-circle" id="scoreCircle" style="--pct:0">
+        <div class="score-circle-inner">
+          <b id="finalScore">0</b>
+          <span>از ۱۰</span>
+        </div>
+      </div>
+      <div class="stars" id="starsRow">⭐⭐⭐</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnReplay">🔁 بازی دوباره</button>
+        <button class="btn btn-ghost" id="btnHome">🏠 انتخاب درس دیگر</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="tiny">نسخه دموی آموزشی — بدون نیاز به ثبت‌نام</footer>
+</div>
+
+<script>
+/* =====================================================
+   داده واژگان — هر سطح حداقل ۲۰ کلمه
+===================================================== */
+const LEVELS = {
+  animals: {
+    title: "حیوانات", emoji:"🐶", cls:"lv1",
+    words: [
+      {word:"Dog", meaning:"سگ", emoji:"🐶"},
+      {word:"Cat", meaning:"گربه", emoji:"🐱"},
+      {word:"Lion", meaning:"شیر", emoji:"🦁"},
+      {word:"Elephant", meaning:"فیل", emoji:"🐘"},
+      {word:"Rabbit", meaning:"خرگوش", emoji:"🐰"},
+      {word:"Bear", meaning:"خرس", emoji:"🐻"},
+      {word:"Fish", meaning:"ماهی", emoji:"🐟"},
+      {word:"Bird", meaning:"پرنده", emoji:"🐦"},
+      {word:"Horse", meaning:"اسب", emoji:"🐴"},
+      {word:"Monkey", meaning:"میمون", emoji:"🐵"},
+      {word:"Cow", meaning:"گاو", emoji:"🐮"},
+      {word:"Sheep", meaning:"گوسفند", emoji:"🐑"},
+      {word:"Duck", meaning:"اردک", emoji:"🦆"},
+      {word:"Frog", meaning:"قورباغه", emoji:"🐸"},
+      {word:"Turtle", meaning:"لاک‌پشت", emoji:"🐢"},
+      {word:"Snake", meaning:"مار", emoji:"🐍"},
+      {word:"Bee", meaning:"زنبور", emoji:"🐝"},
+      {word:"Butterfly", meaning:"پروانه", emoji:"🦋"},
+      {word:"Owl", meaning:"جغد", emoji:"🦉"},
+      {word:"Pig", meaning:"خوک", emoji:"🐷"},
+      {word:"Chick", meaning:"جوجه", emoji:"🐤"},
+      {word:"Fox", meaning:"روباه", emoji:"🦊"},
+    ]
+  },
+  fruits: {
+    title: "میوه و غذا", emoji:"🍎", cls:"lv2",
+    words: [
+      {word:"Apple", meaning:"سیب", emoji:"🍎"},
+      {word:"Banana", meaning:"موز", emoji:"🍌"},
+      {word:"Orange", meaning:"پرتقال", emoji:"🍊"},
+      {word:"Grapes", meaning:"انگور", emoji:"🍇"},
+      {word:"Watermelon", meaning:"هندوانه", emoji:"🍉"},
+      {word:"Strawberry", meaning:"توت‌فرنگی", emoji:"🍓"},
+      {word:"Pineapple", meaning:"آناناس", emoji:"🍍"},
+      {word:"Cherry", meaning:"گیلاس", emoji:"🍒"},
+      {word:"Bread", meaning:"نان", emoji:"🍞"},
+      {word:"Milk", meaning:"شیر", emoji:"🥛"},
+      {word:"Egg", meaning:"تخم‌مرغ", emoji:"🥚"},
+      {word:"Cheese", meaning:"پنیر", emoji:"🧀"},
+      {word:"Rice", meaning:"برنج", emoji:"🍚"},
+      {word:"Pizza", meaning:"پیتزا", emoji:"🍕"},
+      {word:"Cake", meaning:"کیک", emoji:"🍰"},
+      {word:"Honey", meaning:"عسل", emoji:"🍯"},
+      {word:"Carrot", meaning:"هویج", emoji:"🥕"},
+      {word:"Corn", meaning:"ذرت", emoji:"🌽"},
+      {word:"Tomato", meaning:"گوجه‌فرنگی", emoji:"🍅"},
+      {word:"Cookie", meaning:"بیسکویت", emoji:"🍪"},
+    ]
+  },
+  colors: {
+    title: "رنگ‌ها و اشکال", emoji:"🎨", cls:"lv3",
+    words: [
+      {word:"Red", meaning:"قرمز", emoji:"🔴"},
+      {word:"Blue", meaning:"آبی", emoji:"🔵"},
+      {word:"Green", meaning:"سبز", emoji:"🟢"},
+      {word:"Yellow", meaning:"زرد", emoji:"🟡"},
+      {word:"Orange", meaning:"نارنجی", emoji:"🟠"},
+      {word:"Purple", meaning:"بنفش", emoji:"🟣"},
+      {word:"Black", meaning:"مشکی", emoji:"⚫"},
+      {word:"White", meaning:"سفید", emoji:"⚪"},
+      {word:"Brown", meaning:"قهوه‌ای", emoji:"🟤"},
+      {word:"Circle", meaning:"دایره", emoji:"⭕"},
+      {word:"Square", meaning:"مربع", emoji:"⬛"},
+      {word:"Triangle", meaning:"مثلث", emoji:"🔺"},
+      {word:"Star", meaning:"ستاره", emoji:"⭐"},
+      {word:"Heart", meaning:"قلب", emoji:"❤️"},
+      {word:"Sun", meaning:"خورشید", emoji:"☀️"},
+      {word:"Moon", meaning:"ماه", emoji:"🌙"},
+      {word:"Cloud", meaning:"ابر", emoji:"☁️"},
+      {word:"Rainbow", meaning:"رنگین‌کمان", emoji:"🌈"},
+      {word:"Diamond", meaning:"لوزی", emoji:"🔷"},
+      {word:"Flower", meaning:"گل", emoji:"🌸"},
+    ]
+  },
+  family: {
+    title: "خانواده و بدن", emoji:"👪", cls:"lv4",
+    words: [
+      {word:"Mother", meaning:"مادر", emoji:"👩"},
+      {word:"Father", meaning:"پدر", emoji:"👨"},
+      {word:"Baby", meaning:"نوزاد", emoji:"👶"},
+      {word:"Sister", meaning:"خواهر", emoji:"👧"},
+      {word:"Brother", meaning:"برادر", emoji:"👦"},
+      {word:"Grandmother", meaning:"مادربزرگ", emoji:"👵"},
+      {word:"Grandfather", meaning:"پدربزرگ", emoji:"👴"},
+      {word:"Eye", meaning:"چشم", emoji:"👁️"},
+      {word:"Ear", meaning:"گوش", emoji:"👂"},
+      {word:"Nose", meaning:"بینی", emoji:"👃"},
+      {word:"Hand", meaning:"دست", emoji:"✋"},
+      {word:"Foot", meaning:"پا", emoji:"🦶"},
+      {word:"Hair", meaning:"مو", emoji:"💇"},
+      {word:"Mouth", meaning:"دهان", emoji:"👄"},
+      {word:"Teacher", meaning:"معلم", emoji:"🧑‍🏫"},
+      {word:"Friend", meaning:"دوست", emoji:"🧑‍🤝‍🧑"},
+      {word:"House", meaning:"خانه", emoji:"🏠"},
+      {word:"School", meaning:"مدرسه", emoji:"🏫"},
+      {word:"Book", meaning:"کتاب", emoji:"📚"},
+      {word:"Ball", meaning:"توپ", emoji:"⚽"},
+    ]
+  }
+};
+
+const TOTAL_QUESTIONS = 10;
+
+/* =====================================================
+   وضعیت بازی
+===================================================== */
+let state = {
+  levelKey: null,
+  questions: [],
+  index: 0,
+  score: 0,
+  locked: false,
+};
+
+const el = (id) => document.getElementById(id);
+const screens = {
+  start: el('screen-start'),
+  game: el('screen-game'),
+  result: el('screen-result'),
+};
+function showScreen(name){
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+}
+
+/* ------- ساخت کارت‌های انتخاب سطح ------- */
+function buildLevelGrid(){
+  const grid = el('levelGrid');
+  grid.innerHTML = '';
+  Object.entries(LEVELS).forEach(([key, lvl]) => {
+    const btn = document.createElement('button');
+    btn.className = `level-card ${lvl.cls}`;
+    btn.innerHTML = `<span class="emo">${lvl.emoji}</span>${lvl.title}<small>۲۰ واژه</small>`;
+    btn.addEventListener('click', () => startGame(key));
+    grid.appendChild(btn);
+  });
+}
+
+/* ------- شروع بازی ------- */
+function startGame(levelKey){
+  const bank = LEVELS[levelKey].words.slice();
+  shuffle(bank);
+  const chosen = bank.slice(0, Math.min(TOTAL_QUESTIONS, bank.length));
+
+  state = {
+    levelKey,
+    questions: chosen.map(item => buildQuestion(item, LEVELS[levelKey].words)),
+    index: 0,
+    score: 0,
+    locked: false,
+  };
+
+  showScreen('game');
+  renderQuestion();
+}
+
+function buildQuestion(correctItem, fullWordList){
+  const distractors = fullWordList
+    .filter(w => w.word !== correctItem.word)
+    .slice();
+  shuffle(distractors);
+  const opts = [correctItem, ...distractors.slice(0, 3)];
+  shuffle(opts);
+  return { ...correctItem, options: opts.map(o => o.meaning) };
+}
+
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+/* ------- نمایش سوال جاری ------- */
+function renderQuestion(){
+  const q = state.questions[state.index];
+  state.locked = false;
+
+  el('promptEmoji').textContent = q.emoji;
+  el('promptWord').textContent = q.word;
+  el('scoreLabel').textContent = state.score;
+  el('qCounter').textContent = `${toFa(state.index+1)} / ${toFa(state.questions.length)}`;
+  el('progressBar').style.width = `${(state.index/state.questions.length)*100}%`;
+  el('feedbackBanner').classList.remove('show','ok','no');
+
+  const wrap = el('choicesWrap');
+  wrap.innerHTML = '';
+  q.options.forEach(optionText => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.textContent = optionText;
+    b.addEventListener('click', () => handleAnswer(b, optionText, q.meaning));
+    wrap.appendChild(b);
+  });
+}
+
+function toFa(n){
+  const map = {0:'۰',1:'۱',2:'۲',3:'۳',4:'۴',5:'۵',6:'۶',7:'۷',8:'۸',9:'۹'};
+  return String(n).split('').map(c => map[c] ?? c).join('');
+}
+
+/* ------- پاسخ به سوال ------- */
+function handleAnswer(btn, chosen, correctMeaning){
+  if(state.locked) return;
+  state.locked = true;
+
+  const allBtns = Array.from(el('choicesWrap').children);
+  const isCorrect = chosen === correctMeaning;
+  const banner = el('feedbackBanner');
+
+  allBtns.forEach(b => {
+    if(b.textContent === correctMeaning){
+      b.classList.add('correct');
+    } else if(b === btn){
+      b.classList.add('wrong');
+    } else {
+      b.classList.add('dim');
+    }
+  });
+
+  if(isCorrect){
+    state.score++;
+    banner.textContent = pick(['آفرین! 🎉','عالی بود! ✨','درسته! 👏','فوق‌العاده! 🌟']);
+    banner.classList.add('show','ok');
+    burstConfetti();
+  } else {
+    banner.textContent = 'اشکالی نداره، دوباره تلاش کن 💪';
+    banner.classList.add('show','no');
+  }
+
+  el('scoreLabel').textContent = state.score;
+
+  setTimeout(() => {
+    state.index++;
+    if(state.index >= state.questions.length){
+      finishGame();
+    } else {
+      renderQuestion();
+    }
+  }, 1100);
+}
+
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* ------- پایان بازی ------- */
+function finishGame(){
+  const total = state.questions.length;
+  const score = state.score;
+  const pct = Math.round((score/total)*100);
+
+  el('progressBar').style.width = '100%';
+
+  let title, sub, emoji, starCount;
+  if(pct >= 80){ title='آفرین قهرمان! 🏆'; sub='تو یک استاد واژه‌ها هستی!'; emoji='🏆'; starCount=3; }
+  else if(pct >= 50){ title='کارت خوب بود! 🌟'; sub='کمی دیگه تمرین کن، عالی می‌شی'; emoji='🥳'; starCount=2; }
+  else{ title='شروع خوبی بود! 🌱'; sub='دوباره بازی کن تا قوی‌تر بشی'; emoji='🙂'; starCount=1; }
+
+  el('resultTitle').textContent = title;
+  el('resultSub').textContent = sub;
+  el('resultEmoji').textContent = emoji;
+  el('finalScore').textContent = toFa(score);
+  el('scoreCircle').querySelector('span').textContent = `از ${toFa(total)}`;
+  el('scoreCircle').style.setProperty('--pct', pct);
+  el('starsRow').textContent = '⭐'.repeat(starCount) + '☆'.repeat(3-starCount);
+
+  showScreen('result');
+  if(pct >= 80) burstConfetti(30);
+}
+
+/* ------- کانفتی ساده ------- */
+function burstConfetti(count=14){
+  const colors = ['#FF6F5E','#FFC94D','#3FC1E0','#57C785'];
+  for(let i=0;i<count;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (1.6 + Math.random()*1.2) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+/* ------- دکمه‌های صفحه نتیجه ------- */
+el('btnReplay').addEventListener('click', () => startGame(state.levelKey));
+el('btnHome').addEventListener('click', () => showScreen('start'));
+
+/* ------- شروع اولیه ------- */
+buildLevelGrid();
+</script>
+</body>
+</html>
